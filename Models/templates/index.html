@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lung Cancer Prediction - Gene Expression Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0a192f;
+            background-image: url('/static/image.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            animation: backgroundZoom 30s ease-in-out infinite;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 25, 47, 0.3);
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        @keyframes backgroundZoom {
+            0%, 100% {
+                background-size: 100%;
+            }
+            50% {
+                background-size: 110%;
+            }
+        }
+
+        
+        /* DNA Helix Strands */
+        .dna-strand {
+            position: fixed;
+            width: 250px;
+            height: 150%;
+            z-index: 0;
+            opacity: 0.85;
+            transform-style: preserve-3d;
+            filter: drop-shadow(0 0 30px rgba(79, 172, 254, 0.6));
+        }
+        
+        .dna-strand-left {
+            left: 15%;
+            transform: perspective(1500px) rotateX(10deg) rotateY(-25deg) rotateZ(-45deg);
+            animation: dnaHelixLeft 25s ease-in-out infinite;
+        }
+        
+        .dna-strand-right {
+            right: 15%;
+            transform: perspective(1500px) rotateX(10deg) rotateY(25deg) rotateZ(45deg);
+            animation: dnaHelixRight 25s ease-in-out infinite;
+        }
+        
+        .dna-base-pair {
+            position: absolute;
+            width: 100%;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transform-style: preserve-3d;
+            animation: basePairRotate 8s ease-in-out infinite;
+        }
+        
+        .dna-base-pair:nth-child(1) { animation-delay: 0s; }
+        .dna-base-pair:nth-child(2) { animation-delay: -1s; }
+        .dna-base-pair:nth-child(3) { animation-delay: -2s; }
+        .dna-base-pair:nth-child(4) { animation-delay: -3s; }
+        .dna-base-pair:nth-child(5) { animation-delay: -4s; }
+        .dna-base-pair:nth-child(6) { animation-delay: -5s; }
+        .dna-base-pair:nth-child(7) { animation-delay: -6s; }
+        .dna-base-pair:nth-child(8) { animation-delay: -7s; }
+        .dna-base-pair:nth-child(9) { animation-delay: -8s; }
+        .dna-base-pair:nth-child(10) { animation-delay: -9s; }
+        
+        @keyframes basePairRotate {
+            0%, 100% {
+                transform: rotateZ(0deg) scale(1) translateZ(0);
+                opacity: 0.9;
+            }
+            25% {
+                transform: rotateZ(15deg) scale(1.1) translateZ(20px);
+                opacity: 1;
+            }
+            50% {
+                transform: rotateZ(0deg) scale(1) translateZ(0);
+                opacity: 0.8;
+            }
+            75% {
+                transform: rotateZ(-15deg) scale(1.1) translateZ(20px);
+                opacity: 1;
+            }
+        }
+        
+        .dna-base {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            position: relative;
+            border: 3px solid rgba(79, 172, 254, 0.8);
+            background: linear-gradient(135deg, 
+                rgba(79, 172, 254, 0.9) 0%, 
+                rgba(102, 126, 234, 0.7) 50%, 
+                rgba(79, 172, 254, 0.9) 100%);
+            box-shadow: 
+                0 0 20px rgba(79, 172, 254, 0.8),
+                0 0 40px rgba(79, 172, 254, 0.6),
+                inset 0 -10px 20px rgba(0, 0, 0, 0.3),
+                inset 0 10px 20px rgba(255, 255, 255, 0.3);
+            filter: brightness(1.3);
+            transform-style: preserve-3d;
+        }
+        
+        .dna-base::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            filter: blur(3px);
+        }
+        
+        .dna-base.adenine {
+            background: linear-gradient(135deg, 
+                rgba(79, 172, 254, 1) 0%, 
+                rgba(102, 200, 254, 0.8) 50%, 
+                rgba(79, 172, 254, 1) 100%);
+            border-color: rgba(150, 220, 254, 0.9);
+            box-shadow: 
+                0 0 25px rgba(79, 172, 254, 1),
+                0 0 50px rgba(79, 172, 254, 0.7),
+                0 0 80px rgba(79, 172, 254, 0.4),
+                inset 0 -10px 25px rgba(0, 50, 100, 0.4),
+                inset 0 10px 25px rgba(200, 255, 255, 0.4);
+        }
+        
+        .dna-base.thymine {
+            background: linear-gradient(135deg, 
+                rgba(79, 172, 254, 0.95) 0%, 
+                rgba(102, 180, 254, 0.75) 50%, 
+                rgba(79, 172, 254, 0.95) 100%);
+            border-color: rgba(140, 210, 254, 0.85);
+            box-shadow: 
+                0 0 25px rgba(79, 172, 254, 0.95),
+                0 0 50px rgba(79, 172, 254, 0.65),
+                0 0 80px rgba(79, 172, 254, 0.35),
+                inset 0 -10px 25px rgba(0, 50, 100, 0.4),
+                inset 0 10px 25px rgba(200, 255, 255, 0.4);
+        }
+        
+        .dna-base.cytosine {
+            background: linear-gradient(135deg, 
+                rgba(150, 220, 254, 0.9) 0%, 
+                rgba(120, 200, 254, 0.7) 50%, 
+                rgba(150, 220, 254, 0.9) 100%);
+            border-color: rgba(180, 240, 254, 0.8);
+            box-shadow: 
+                0 0 25px rgba(120, 200, 254, 0.9),
+                0 0 50px rgba(120, 200, 254, 0.6),
+                0 0 80px rgba(120, 200, 254, 0.3),
+                inset 0 -10px 25px rgba(0, 70, 120, 0.3),
+                inset 0 10px 25px rgba(220, 255, 255, 0.4);
+        }
+        
+        .dna-base.guanine {
+            background: linear-gradient(135deg, 
+                rgba(102, 190, 254, 0.9) 0%, 
+                rgba(79, 172, 254, 0.7) 50%, 
+                rgba(102, 190, 254, 0.9) 100%);
+            border-color: rgba(150, 220, 254, 0.85);
+            box-shadow: 
+                0 0 25px rgba(102, 190, 254, 0.9),
+                0 0 50px rgba(102, 190, 254, 0.6),
+                0 0 80px rgba(102, 190, 254, 0.3),
+                inset 0 -10px 25px rgba(0, 60, 110, 0.35),
+                inset 0 10px 25px rgba(210, 255, 255, 0.4);
+        }
+        
+        .dna-connector {
+            flex: 1;
+            height: 5px;
+            background: linear-gradient(90deg, 
+                transparent 0%,
+                rgba(79, 172, 254, 0.4) 5%,
+                rgba(120, 200, 254, 0.9) 25%,
+                rgba(150, 220, 254, 1) 50%,
+                rgba(120, 200, 254, 0.9) 75%,
+                rgba(79, 172, 254, 0.4) 95%,
+                transparent 100%);
+            margin: 0 5px;
+            position: relative;
+            box-shadow: 
+                0 0 15px rgba(120, 200, 254, 0.8),
+                0 0 30px rgba(79, 172, 254, 0.5);
+            filter: brightness(1.5);
+            border-radius: 2px;
+        }
+        
+        .dna-connector::before,
+        .dna-connector::after {
+            content: '';
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(200, 240, 254, 0.8);
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(150, 220, 254, 0.8);
+        }
+        
+        .dna-connector::before {
+            left: 25%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .dna-connector::after {
+            right: 25%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .base-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+        
+        @keyframes dnaHelixLeft {
+            0%, 100% {
+                transform: perspective(1500px) rotateX(10deg) rotateY(-25deg) rotateZ(-45deg) translateY(0);
+            }
+            25% {
+                transform: perspective(1500px) rotateX(15deg) rotateY(-20deg) rotateZ(-50deg) translateY(-50px) translateX(-15px);
+            }
+            50% {
+                transform: perspective(1500px) rotateX(10deg) rotateY(-28deg) rotateZ(-45deg) translateY(-80px) translateX(0);
+            }
+            75% {
+                transform: perspective(1500px) rotateX(5deg) rotateY(-22deg) rotateZ(-40deg) translateY(-50px) translateX(15px);
+            }
+        }
+        
+        @keyframes dnaHelixRight {
+            0%, 100% {
+                transform: perspective(1500px) rotateX(10deg) rotateY(25deg) rotateZ(45deg) translateY(0);
+            }
+            25% {
+                transform: perspective(1500px) rotateX(15deg) rotateY(20deg) rotateZ(50deg) translateY(-50px) translateX(15px);
+            }
+            50% {
+                transform: perspective(1500px) rotateX(10deg) rotateY(28deg) rotateZ(45deg) translateY(-80px) translateX(0);
+            }
+            75% {
+                transform: perspective(1500px) rotateX(5deg) rotateY(22deg) rotateZ(40deg) translateY(-50px) translateX(-15px);
+            }
+        }
+        
+        /* DNA Sequence Background Pattern */
+        body::before {
+            content: 'A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T A T C G G C T A T A G C C G A T';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            font-weight: bold;
+            color: rgba(102, 126, 234, 0.15);
+            line-height: 2.5;
+            letter-spacing: 12px;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+            z-index: 0;
+            animation: sequenceScroll 80s linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes sequenceScroll {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-25%);
+            }
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 10px;
+            margin-bottom: 1px;
+            border-radius: 5px;
+        }
+        
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .info-box p {
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .input-form {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .form-group {
+            margin: 15px 0;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .upload-section {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .upload-section:hover {
+            background: #f8f9fa;
+            border-color: #764ba2;
+        }
+        
+        .upload-section input[type="file"] {
+            display: none;
+        }
+        
+        .upload-label {
+            font-size: 1.2em;
+            color: #667eea;
+            cursor: pointer;
+        }
+        
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-box {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .result-box.cancer {
+            background: #fee;
+            border: 2px solid #f44336;
+        }
+        
+        .result-box.control {
+            background: #efe;
+            border: 2px solid #4caf50;
+        }
+        
+        .result-box h2 {
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+        
+        .result-box.cancer h2 {
+            color: #f44336;
+        }
+        
+        .result-box.control h2 {
+            color: #4caf50;
+        }
+        
+        .confidence {
+            font-size: 1.1em;
+            margin: 8px 0;
+            font-weight: bold;
+        }
+        
+        .probabilities {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        
+        .prob-item {
+            flex: 1;
+            padding: 10px;
+            margin: 0 8px;
+            border-radius: 8px;
+            background: white;
+        }
+        
+        .prob-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .prob-value {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            color: #f44336;
+            padding: 15px;
+            border-radius: 5px;
+            background: #fee;
+            display: none;
+            margin-top: 15px;
+        }
+        
+        .file-name {
+            margin-top: 15px;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .example-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .example-section h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .example-section code {
+            display: block;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="container">
+        <h1>🧬 Lung Cancer Prediction</h1>
+        <p class="subtitle">Machine Learning Model for Gene Classification</p>
+        
+        <div class="info-box">
+            <h3>📊 About This Tool</h3>
+            <p>
+                This tool uses a Gradient Boosting machine learning model trained on gene expression data 
+                to predict lung cancer. The model analyzes <strong>{{ num_features }} key gene expression values</strong> 
+                and achieves <strong>95.83% accuracy</strong> on test data.
+            </p>
+        </div>
+      
+        <!-- Manual Input Form -->
+        <div class="input-form">
+            <h3 style="text-align: center; color: #667eea; margin-bottom: 20px;">🧬 Enter Gene Expression Values</h3>
+            <form id="predictionForm">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: space-between;">
+                    {% for i in range(num_features) %}
+                    <div class="form-group" style="flex: 1; min-width: 200px;">
+                        <label for="gene_{{ i }}">{{ gene_names[i] }}:</label>
+                        <input type="number" step="0.01" id="gene_{{ i }}" name="gene_{{ i }}" 
+                               placeholder="Enter value (e.g., 7.5)" required>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn">🔬 Predict Cancer Risk</button>
+                    <!-- <button type="button" class="btn" onclick="loadSample('cancer')">📥 Load Cancer Sample</button>
+                    <button type="button" class="btn" onclick="loadSample('control')">📥 Load Control Sample</button> -->
+                </div>
+            </form>
+        </div>
+       
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing gene expression data...</p>
+        </div>
+        
+        <div class="error" id="error"></div>
+        
+        <div class="result-box" id="resultBox">
+            <h2 id="diagnosis"></h2>
+            <div class="confidence" id="confidence"></div>
+            <div class="probabilities">
+                <div class="prob-item">
+                    <div class="prob-label">Control (Healthy)</div>
+                    <div class="prob-value" id="controlProb" style="color: #4caf50;">-</div>
+                </div>
+                <div class="prob-item">
+                    <div class="prob-label">Cancer</div>
+                    <div class="prob-value" id="cancerProb" style="color: #f44336;">-</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- <div class="example-section">
+            <h4>📋 CSV Format Example</h4>
+            <p style="margin-bottom: 10px;">Your CSV should contain {{ num_features }} gene expression values, one per row or column:</p>
+            <code>
+feature_1<br>
+feature_2<br>
+feature_3
+            </code>
+        </div> -->
+    </div>
+    
+    <script>
+        let selectedFile = null;
+        const numFeatures = {{ num_features }};
+        
+        function handleFileSelect(event) {
+            selectedFile = event.target.files[0];
+            if (selectedFile) {
+                document.getElementById('fileName').textContent = `Selected: ${selectedFile.name}`;
+            }
+        }
+        
+        async function loadSample(sampleType) {
+            try {
+                const response = await fetch(`/sample?type=${sampleType}`);
+                const data = await response.json();
+                
+                if (data.sample_data) {
+                    // Fill the form with sample values
+                    for (let i = 0; i < numFeatures; i++) {
+                        const input = document.getElementById(`gene_${i}`);
+                        if (input && data.sample_data[i] !== undefined) {
+                            input.value = data.sample_data[i];
+                        }
+                    }
+                    alert(`${sampleType.charAt(0).toUpperCase() + sampleType.slice(1)} sample data loaded!`);
+                }
+            } catch (error) {
+                showError('Failed to load sample data: ' + error.message);
+            }
+        }
+        
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultBox').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+            
+            try {
+                let formData = new FormData();
+                
+                // Check if file is selected
+                if (selectedFile) {
+                    formData.append('file', selectedFile);
+                } else {
+                    // Use manual form input
+                    for (let i = 0; i < numFeatures; i++) {
+                        const value = document.getElementById(`gene_${i}`).value;
+                        formData.append(`gene_${i}`, value);
+                    }
+                }
+                
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    displayResults(result);
+                } else {
+                    showError(result.error || 'Prediction failed');
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+        
+        function displayResults(result) {
+            const resultBox = document.getElementById('resultBox');
+            const diagnosis = result.diagnosis;
+            const confidence = result.confidence;
+            const probabilities = result.probabilities;
+            
+            // Set diagnosis
+            document.getElementById('diagnosis').textContent = diagnosis;
+            document.getElementById('confidence').textContent = `Confidence: ${confidence.toFixed(2)}%`;
+            
+            // Set probabilities
+            document.getElementById('controlProb').textContent = `${probabilities.control.toFixed(2)}%`;
+            document.getElementById('cancerProb').textContent = `${probabilities.cancer.toFixed(2)}%`;
+            
+            // Set color scheme
+            resultBox.className = 'result-box ' + (result.prediction === 1 ? 'cancer' : 'control');
+            resultBox.style.display = 'block';
+            
+            // Scroll to results
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+        
+        // Create floating particles - removed, using background image instead
+    </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test - Server Status</title>
+</head>
+<body>
+    <h1>Testing Flask Server Connection</h1>
+    <p>If you can see this page, your browser is working.</p>
+    <button onclick="testServer()">Test Server at Port 6000</button>
+    <div id="result"></div>
+    
+    <script>
+        async function testServer() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>Testing connection to http://127.0.0.1:6000...</p>';
+            
+            try {
+                const response = await fetch('http://127.0.0.1:6000/');
+                if (response.ok) {
+                    resultDiv.innerHTML = '<p style="color: green;">✅ Server is running! Redirecting...</p>';
+                    setTimeout(() => {
+                        window.location.href = 'http://127.0.0.1:6000/';
+                    }, 1000);
+                } else {
+                    resultDiv.innerHTML = '<p style="color: red;">❌ Server responded but with error</p>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<p style="color: red;">❌ Cannot connect to server. Error: ' + error.message + '</p>';
+                resultDiv.innerHTML += '<p>Make sure Flask is running: cd Models && python app.py</p>';
+            }
+        }
+    </script>
+</body>
+</html>
